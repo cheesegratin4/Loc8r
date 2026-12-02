@@ -1,8 +1,17 @@
 import express from 'express';
 const router = express.Router();
+import { expressjwt as jwt } from 'express-jwt';
+const auth = jwt({
+    secret: process.env.JWT_SECRET,
+    algorithms: ['HS256'], //default algorithm
+    //userProperty: 'payload
+    userProperty: 'req.auth'
+});
 
 import ctrlLocations from '../controllers/locations.js';
 import ctrlReviews from '../controllers/reviews.js';
+import ctrlAuth from '../controllers/authentication.js';
+//import jwt from "jsonwebtoken";
 
 // locations
 router
@@ -18,11 +27,14 @@ router
 // reviews
 router
     .route('/locations/:locationId/reviews')
-    .post(ctrlReviews.reviewsCreate);
+    .post(auth, ctrlReviews.reviewsCreate);
 router
     .route('/locations/:locationId/reviews/:reviewId')
     .get(ctrlReviews.reviewsReadOne)
-    .put(ctrlReviews.reviewsUpdateOne)
-    .delete(ctrlReviews.reviewsDeleteOne);
+    .put(auth, ctrlReviews.reviewsUpdateOne)
+    .delete(auth, ctrlReviews.reviewsDeleteOne);
+
+router.post('/register', ctrlAuth.register);
+router.post('/login', ctrlAuth.login);
 
 export default router;

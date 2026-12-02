@@ -9,17 +9,13 @@ block content
         .col-12.col-md-8
             .error.err-msg-xxl= message
 
-            each location in locations
-                .card.mb-1
-                    .card-block
-                        h4
-                            a(href=`/location/${location._id}`)= location.name
-                            small &nbsp;&nbsp;
-                                +outputRating(location.rating)
-                            span.badge.badge-pill.badge-default.float-end= location.distance
-                        p.address= location.address
-                        .facilities
-                            each facility in location.facilities
-                                span.badge.bg-warning= facility
+            app-home-list
+
         .col-12.col-md-4
             p.lead= sidebar
+
+
+    block scripts
+        script(type='module', src='/build/runtime.e4985b6c090739db.js')
+        script(type='module', src='/build/polyfills.05600847d04151be.js')
+        script(type='module', src='/build/main.742b3a326738e178js')

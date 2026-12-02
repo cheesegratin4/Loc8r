@@ -1,33 +1,64 @@
 import mongoose from 'mongoose';
 import router from "../../app_server/routes/index.js";
 const Loc = mongoose.model('Location');
+const User = mongoose.model('User');
 
-// POST
-const reviewsCreate = async (req, res) => {
-    const locationId = req.params.locationId;
-    if (!locationId) {
-        return res.status(404).json({ "message": "Location not found" });
-    }
+const getAuthor = async (req, res, callback) => {
+    if (req.auth && req.auth.email) {
+        try {
+            const user = await User
+                .findOne({ email: req.auth.email })
+                .exec();
 
-    try {
-        const location = await Loc.findById(locationId).select('reviews').exec();
-        if (location) {
-            await doAddReview(req, res, location);
-        } else {
-            return res.status(404).json({ "message": "Location not found" });
+            if (!user) {
+                return res.status(404).json({ message: "User not found" });
+            }
+
+            return await callback(req, res, user.name);
+
+        } catch (err) {
+            console.error(err);
+            return res.status(500).json(err);
         }
-    } catch (err) {
-        return res.status(400).json(err);
+    } else {
+        return res.status(404).json({ message: "User not found" });
     }
 };
 
-const doAddReview = async (req, res, location) => {
+// POST
+const reviewsCreate = async (req, res) => {
+    await getAuthor(req, res, async (req, res, userName) => {
+        const locationId = req.params.locationId;
+        if (!locationId) {
+            return res.status(404).json({"message": "Location not found"});
+        }
+
+        try {
+            const location = await Loc
+                .findById(locationId)
+                .select('reviews')
+                .exec();
+            if (location) {
+                await doAddReview(req, res, location, userName);
+            } else {
+                return res.status(404).json({"message": "Location not found"});
+            }
+        } catch (err) {
+            return res.status(400).json(err);
+        }
+    });
+};
+
+const doAddReview = async (req, res, location, author) => {
     if (!location) {
         return res.status(404).json({ "message": "Location not found" });
     }
 
-    const { author, rating, reviewText } = req.body;
-    location.reviews.push({ author, rating, reviewText });
+    const { rating, reviewText } = req.body;
+    location.reviews.push({
+        author,
+        rating,
+        reviewText });
 
     try {
         const updatedLocation = await location.save();

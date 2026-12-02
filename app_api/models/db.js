@@ -84,3 +84,5 @@ process.on('SIGTERM', () => {
 connect();
 
 import './locations.js';
+
+import './users.js';
